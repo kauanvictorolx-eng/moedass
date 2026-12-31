@@ -33,7 +33,7 @@ h2{font-size:22px;font-weight:500}
 @keyframes spin{to{transform:rotate(360deg)}}
 .trade{color:#aaa}
 footer{text-align:center;color:#ccc;font-size:23px;font-weight:bold;padding:30px}
-.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:20px}
+.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:20px;z-index:10}
 .dialog{background:white;border-radius:15px;padding:22px;width:100%;max-width:350px}
 .dialog input{width:100%;padding:13px;border:1px solid #ccc;border-radius:9px;font-size:18px;margin:15px 0}
 .actions{display:flex;justify-content:flex-end;gap:10px}
@@ -41,96 +41,106 @@ footer{text-align:center;color:#ccc;font-size:23px;font-weight:bold;padding:30px
 .save{background:#111;color:white}
 .cancel{background:#eee}
 .note{font-size:12px;color:#999;text-align:center;margin-top:15px}
+.recipient{margin-top:22px;border-top:1px solid #eee;padding-top:18px}
+.recipient label{font-size:15px;font-weight:bold}
+.recipient-row{display:flex;gap:8px;margin-top:10px}
+.recipient-row input{min-width:0;flex:1;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:15px}
+.recipient-row button{background:#111;color:white;border:0;border-radius:9px;padding:0 15px;font-weight:bold;cursor:pointer}
+.recipient-status{font-size:13px;color:#888;margin-top:10px}
+.recipient-status.active{color:#18866e}
 </style>
 </head>
 <body>
 
 <header>
-  <span>♪ Moedas</span>
-  <span>▤　ⓘ</span>
+<span>♪ Moedas</span>
+<span>▤　ⓘ</span>
 </header>
 
 <div class="panel">
-  <div class="secure">♧ Pagamento seguro</div>
-  <div class="profile">
-    <div class="avatar">PH</div>
-    <div style="flex:1">
-      <div class="username">phantomvendas7</div>
-      <div class="balance">
-        <img class="coin" src="coin-small.jpg" alt="Moeda">
-        <button id="balance">2</button>
-      </div>
-    </div>
-    <span>⌄</span>
-  </div>
+<div class="secure">♧ Pagamento seguro</div>
+<div class="profile">
+<div class="avatar">PH</div>
+<div style="flex:1">
+<div class="username">phantomvendas7</div>
+<div class="balance">
+<img class="coin" src="coin-small.jpg" alt="Moeda">
+<button id="balance">2</button>
+</div>
+</div>
+<span>⌄</span>
+</div>
+
+<div class="recipient">
+<label>Usuário que receberá a recarga</label>
+<div class="recipient-row">
+<input id="recipientInput" type="text" placeholder="Digite o @usuário" autocomplete="off">
+<button id="confirmRecipient">Confirmar</button>
+</div>
+<div id="recipientStatus" class="recipient-status">
+Nenhum usuário selecionado.
+</div>
+</div>
 </div>
 
 <div class="panel">
-  <h2>Recarregar</h2>
-  <hr style="border:0;border-top:1px solid #eee">
-  <p class="description">
-    Economize cerca de 25% com uma taxa de serviço de terceiros mais baixa. ⓘ
-  </p>
+<h2>Recarregar</h2>
+<hr style="border:0;border-top:1px solid #eee">
+<p class="description">
+Economize cerca de 25% com uma taxa de serviço de terceiros mais baixa. ⓘ
+</p>
 
-  <div class="grid" id="packages">
-    <button class="package" data-n="30" data-p="1.95">
-      <strong><img class="coin" src="coin-small.jpg"> 30</strong>
-      <small>R$1,95</small>
-    </button>
+<div class="grid" id="packages">
+<button class="package" data-n="30" data-p="1.95">
+<strong><img class="coin" src="coin-small.jpg"> 30</strong>
+<small>R$1,95</small>
+</button>
+<button class="package selected" data-n="70" data-p="4.45">
+<strong><img class="coin" src="coin-small.jpg"> 70</strong>
+<small>R$4,45</small>
+</button>
+<button class="package" data-n="100" data-p="6.35">
+<strong><img class="coin" src="coin-small.jpg"> 100</strong>
+<small>R$6,35</small>
+</button>
+<button class="package" data-n="150" data-p="9.55">
+<strong><img class="coin" src="coin-small.jpg"> 150</strong>
+<small>R$9,55</small>
+</button>
+<button class="package" data-n="200" data-p="12.70">
+<strong><img class="coin" src="coin-small.jpg"> 200</strong>
+<small>R$12,70</small>
+</button>
+<button class="package custom" id="personalize">
+Personalizar
+</button>
+</div>
 
-    <button class="package selected" data-n="70" data-p="4.45">
-      <strong><img class="coin" src="coin-small.jpg"> 70</strong>
-      <small>R$4,45</small>
-    </button>
+<div id="selected">70 moedas — R$4,45</div>
 
-    <button class="package" data-n="100" data-p="6.35">
-      <strong><img class="coin" src="coin-small.jpg"> 100</strong>
-      <small>R$6,35</small>
-    </button>
-
-    <button class="package" data-n="150" data-p="9.55">
-      <strong><img class="coin" src="coin-small.jpg"> 150</strong>
-      <small>R$9,55</small>
-    </button>
-
-    <button class="package" data-n="200" data-p="12.70">
-      <strong><img class="coin" src="coin-small.jpg"> 200</strong>
-      <small>R$12,70</small>
-    </button>
-
-    <button class="package custom" id="personalize">
-      Personalizar
-    </button>
-  </div>
-
-  <div id="selected">70 moedas — R$4,45</div>
-
-  <button class="recharge" id="recharge">
-    Recarregar
-  </button>
-
-  <div id="notice" style="text-align:center;color:#888;font-size:13px;margin-top:12px"></div>
+<button class="recharge" id="recharge">Recarregar</button>
+<div id="notice" style="text-align:center;color:#888;font-size:13px;margin-top:12px"></div>
 </div>
 
 <div class="panel trade">
-  <div style="font-size:20px">Trocar</div>
-  <small>Saldo de Presentes de LIVE: $0.00</small>
+<div style="font-size:20px">Trocar</div>
+<small>Saldo de Presentes de LIVE: $0.00</small>
 </div>
 
 <footer>♪ Moedas</footer>
-<div class="note"> PAGAMENTOS REAIS</div>
+<div class="note">PAGAMENTOS REAIS</div>
 
 <div class="modal" id="modal">
-  <div class="dialog">
-    <h2 id="modalTitle">Personalizar moedas</h2>
-    <p id="modalDescription">Digite a quantidade desejada.</p>
-    <input type="number" id="number" min="0" placeholder="Digite a quantidade">
-    <div id="estimate" style="color:#888;font-size:14px"></div>
-    <div class="actions" style="margin-top:20px">
-      <button class="cancel" id="cancel">Cancelar</button>
-      <button class="save" id="save">Salvar</button>
-    </div>
-  </div>
+<div class="dialog">
+<h2 id="modalTitle">Personalizar moedas</h2>
+<p id="modalDescription">Digite a quantidade desejada.</p>
+<input type="number" id="number" min="0" placeholder="Digite a quantidade">
+<div id="estimate" style="color:#888;font-size:14px"></div>
+<div class="actions" style="margin-top:20px">
+<button class="cancel" id="cancel">Cancelar</button>
+<button class="save" id="save">Salvar</button>
+</div>
+</div>
 </div>
 
 <script>
@@ -138,29 +148,30 @@ const $ = id => document.getElementById(id);
 let mode = "custom";
 let selectedCoins = 70;
 let selectedPrice = 4.45;
+let selectedUser = "";
 let rechargeTimer = null;
 
 function money(value){
-  return "R$" + value.toFixed(2).replace(".",",");
+return "R$" + value.toFixed(2).replace(".",",");
 }
 
 function closeModal(){
-  $("modal").style.display = "none";
+$("modal").style.display = "none";
 }
 
 function openModal(type){
-  mode = type;
-  $("modalTitle").textContent =
-    type === "balance" ? "Alterar saldo" : "Personalizar moedas";
-  $("modalDescription").textContent =
-    type === "balance" ?
-    "Digite o saldo que deseja exibir na demonstração." :
-    "Digite a quantidade de moedas desejada.";
-
-  $("number").value = type === "balance" ? $("balance").textContent.replace(/\./g,"") : "";
-  $("estimate").textContent = "";
-  $("modal").style.display = "flex";
-  $("number").focus();
+mode = type;
+$("modalTitle").textContent =
+type === "balance" ? "Alterar saldo" : "Personalizar moedas";
+$("modalDescription").textContent =
+type === "balance" ?
+"Digite o saldo que deseja exibir na demonstração." :
+"Digite a quantidade de moedas desejada.";
+$("number").value =
+type === "balance" ? $("balance").textContent.replace(/\./g,"") : "";
+$("estimate").textContent = "";
+$("modal").style.display = "flex";
+$("number").focus();
 }
 
 $("balance").onclick = () => openModal("balance");
@@ -168,87 +179,103 @@ $("personalize").onclick = () => openModal("custom");
 $("cancel").onclick = closeModal;
 
 $("number").oninput = () => {
-  const n = Number($("number").value);
-  $("estimate").textContent =
-    mode === "custom" && n > 0 ?
-    "Preço estimado: " + money(n * 0.0635) : "";
+const n = Number($("number").value);
+$("estimate").textContent =
+mode === "custom" && n > 0 ?
+"Preço estimado: " + money(n * 0.0635) : "";
 };
 
+$("confirmRecipient").onclick = () => {
+const username = $("recipientInput").value.trim().replace(/^@+/,"");
+if(!/^[a-zA-Z0-9._]{2,30}$/.test(username)){
+$("recipientStatus").className = "recipient-status";
+$("recipientStatus").textContent = "Digite um nome de usuário válido.";
+return;
+}
+selectedUser = username;
+$("recipientInput").value = "@" + username;
+$("recipientStatus").className = "recipient-status active";
+$("recipientStatus").textContent = "✓ Usuário selecionado: @" + username;
+$("notice").textContent = "";
+};
+
+$("recipientInput").addEventListener("input",()=>{
+selectedUser = "";
+$("recipientStatus").className = "recipient-status";
+$("recipientStatus").textContent = "Confirme o usuário antes de recarregar.";
+});
+
 function selectPackage(n,p){
-  selectedCoins = n;
-  selectedPrice = p;
-
-  document.querySelectorAll(".package[data-n]").forEach(button=>{
-    button.classList.toggle("selected",Number(button.dataset.n)===n);
-  });
-
-  $("personalize").classList.remove("selected");
-
-  $("selected").textContent =
-    n.toLocaleString("pt-BR") + " moedas — " + money(p);
+selectedCoins = n;
+selectedPrice = p;
+document.querySelectorAll(".package[data-n]").forEach(button=>{
+button.classList.toggle("selected",Number(button.dataset.n)===n);
+});
+$("personalize").classList.remove("selected");
+$("selected").textContent =
+n.toLocaleString("pt-BR") + " moedas — " + money(p);
 }
 
 document.querySelectorAll(".package[data-n]").forEach(button=>{
-  button.onclick = () => {
-    selectPackage(Number(button.dataset.n),Number(button.dataset.p));
-    $("notice").textContent = "";
-  };
+button.onclick = () => {
+selectPackage(Number(button.dataset.n),Number(button.dataset.p));
+$("notice").textContent = "";
+};
 });
 
 $("save").onclick = () => {
-  const value = $("number").value;
-  const n = Number(value);
-
-  if(value.trim()==="" || !Number.isSafeInteger(n) ||
-     n < (mode==="balance" ? 0 : 1) || n > 999999999){
-    $("number").focus();
-    return;
-  }
-
-  if(mode==="balance"){
-    $("balance").textContent = n.toLocaleString("pt-BR");
-  }else{
-    selectPackage(n,n*0.0635);
-    $("personalize").classList.add("selected");
-  }
-
-  closeModal();
+const value = $("number").value;
+const n = Number(value);
+if(value.trim()==="" || !Number.isSafeInteger(n) ||
+n < (mode==="balance" ? 0 : 1) || n > 999999999){
+$("number").focus();
+return;
+}
+if(mode==="balance"){
+$("balance").textContent = n.toLocaleString("pt-BR");
+}else{
+selectPackage(n,n*0.0635);
+$("personalize").classList.add("selected");
+}
+closeModal();
 };
 
 $("recharge").onclick = () => {
-  const button = $("recharge");
+const button = $("recharge");
+if(button.disabled) return;
 
-  if(button.disabled) return;
+if(!selectedUser){
+$("notice").textContent = "Escolha e confirme um usuário primeiro.";
+$("recipientInput").focus();
+return;
+}
 
-  button.disabled = true;
-  button.classList.remove("success");
-  button.classList.add("loading");
-  button.innerHTML = '<span class="spinner"></span>Recarregando...';
+button.disabled = true;
+button.classList.remove("success");
+button.classList.add("loading");
+button.innerHTML = '<span class="spinner"></span>Recarregando...';
+$("notice").textContent = "Processando sua recarga...";
 
-  $("notice").textContent = "Processando sua recarga...";
+rechargeTimer = setTimeout(() => {
+button.classList.remove("loading");
+button.classList.add("success");
+button.innerHTML = "✓ Recarga concluída!";
 
-  rechargeTimer = setTimeout(() => {
-    button.classList.remove("loading");
-    button.classList.add("success");
-    button.innerHTML = "✓ Recarga concluída!";
+$("notice").textContent =
+"Recarga para @" + selectedUser + ".";
 
-    $("notice").textContent =
-      " recarga real foi realizada.";
-
-    rechargeTimer = setTimeout(() => {
-      button.disabled = false;
-      button.classList.remove("success");
-      button.innerHTML = "Recarregar";
-      rechargeTimer = null;
-    },2200);
-
-  },2500);
+rechargeTimer = setTimeout(() => {
+button.disabled = false;
+button.classList.remove("success");
+button.innerHTML = "Recarregar";
+rechargeTimer = null;
+},2200);
+},2500);
 };
 
 $("modal").onclick = event => {
-  if(event.target === $("modal")) closeModal();
+if(event.target === $("modal")) closeModal();
 };
 </script>
-
 </body>
 </html>
