@@ -25,7 +25,12 @@ h2{font-size:22px;font-weight:500}
 .package small{font-size:17px;color:#888}
 .custom{font-weight:bold}
 #selected{text-align:center;color:#888;font-size:13px;margin-top:15px}
-.recharge{width:100%;background:#111;color:white;border:0;border-radius:10px;padding:15px;font-size:17px;font-weight:bold;margin-top:20px;cursor:pointer}
+.recharge{width:100%;background:#111;color:white;border:0;border-radius:10px;padding:15px;font-size:17px;font-weight:bold;margin-top:20px;cursor:pointer;transition:background .3s}
+.recharge:disabled{opacity:.85;cursor:wait}
+.recharge.loading{background:#333}
+.recharge.success{background:#18866e}
+.spinner{display:inline-block;width:17px;height:17px;border:2px solid #777;border-top-color:white;border-radius:50%;vertical-align:middle;margin-right:9px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .trade{color:#aaa}
 footer{text-align:center;color:#ccc;font-size:23px;font-weight:bold;padding:30px}
 .modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:20px}
@@ -113,9 +118,8 @@ footer{text-align:center;color:#ccc;font-size:23px;font-weight:bold;padding:30px
 </div>
 
 <footer>♪ Moedas</footer>
-<div class="note" — PAGAMENTOS REAIS</div>
+<div class="note">DEMONSTRAÇÃO VISUAL — SEM PAGAMENTOS REAIS</div>
 
-<!-- Janela de personalização e saldo -->
 <div class="modal" id="modal">
   <div class="dialog">
     <h2 id="modalTitle">Personalizar moedas</h2>
@@ -132,6 +136,9 @@ footer{text-align:center;color:#ccc;font-size:23px;font-weight:bold;padding:30px
 <script>
 const $ = id => document.getElementById(id);
 let mode = "custom";
+let selectedCoins = 70;
+let selectedPrice = 4.45;
+let rechargeTimer = null;
 
 function money(value){
   return "R$" + value.toFixed(2).replace(".",",");
@@ -168,9 +175,14 @@ $("number").oninput = () => {
 };
 
 function selectPackage(n,p){
+  selectedCoins = n;
+  selectedPrice = p;
+
   document.querySelectorAll(".package[data-n]").forEach(button=>{
     button.classList.toggle("selected",Number(button.dataset.n)===n);
   });
+
+  $("personalize").classList.remove("selected");
 
   $("selected").textContent =
     n.toLocaleString("pt-BR") + " moedas — " + money(p);
@@ -204,8 +216,33 @@ $("save").onclick = () => {
 };
 
 $("recharge").onclick = () => {
-  $("notice").textContent =
-    "cobrança ou recarga real foi realizada.";
+  const button = $("recharge");
+
+  if(button.disabled) return;
+
+  button.disabled = true;
+  button.classList.remove("success");
+  button.classList.add("loading");
+  button.innerHTML = '<span class="spinner"></span>Recarregando...';
+
+  $("notice").textContent = "Processando sua recarga...";
+
+  rechargeTimer = setTimeout(() => {
+    button.classList.remove("loading");
+    button.classList.add("success");
+    button.innerHTML = "✓ Recarga concluída!";
+
+    $("notice").textContent =
+      "Demonstração visual: nenhuma cobrança ou recarga real foi realizada.";
+
+    rechargeTimer = setTimeout(() => {
+      button.disabled = false;
+      button.classList.remove("success");
+      button.innerHTML = "Recarregar";
+      rechargeTimer = null;
+    },2200);
+
+  },2500);
 };
 
 $("modal").onclick = event => {
