@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moedas - Demonstração</title>
+</head>
+<body>
+
+  <header>
+    <h1>♪ Moedas</h1>
+    <span>▤　ⓘ</span>
+  </header>
+
+  <main>
+    <section class="perfil">
+      <p>♧ Pagamento seguro</p>
+      <h2>phantomvendas7</h2>
+      <p>
+        <img src="coin-small.jpg" width="25" alt="Moeda">
+        <button id="saldo">2</button>
+      </p>
+    </section>
+
+    <section class="recarga">
+      <h2>Recarregar</h2>
+      <p>Economize cerca de 25% com uma taxa de serviço de terceiros mais baixa.</p>
+
+      <div class="pacotes">
+        <button data-coins="30" data-price="1.95">30 moedas - R$1,95</button>
+        <button data-coins="70" data-price="4.45">70 moedas - R$4,45</button>
+        <button data-coins="100" data-price="6.35">100 moedas - R$6,35</button>
+        <button data-coins="150" data-price="9.55">150 moedas - R$9,55</button>
+        <button data-coins="200" data-price="12.70">200 moedas - R$12,70</button>
+        <button id="personalizar">Personalizar</button>
+      </div>
+
+      <p id="selecionado">70 moedas - R$4,45</p>
+      <button id="recarregar">Recarregar</button>
+    </section>
+
+    <section>
+      <h2>Trocar</h2>
+      <p>Saldo de Presentes de LIVE: $0.00</p>
+    </section>
+  </main>
+
+  <script>
+    const saldo = document.getElementById("saldo");
+
+    saldo.onclick = () => {
+      const novo = prompt("Digite o saldo visual desejado:");
+      if (novo !== null && /^\d+$/.test(novo)) {
+        saldo.textContent = Number(novo).toLocaleString("pt-BR");
+      }
+    };
+
+    document.querySelectorAll("[data-coins]").forEach(botao => {
+      botao.onclick = () => {
+        document.getElementById("selecionado").textContent =
+          botao.dataset.coins + " moedas - R$" +
+          Number(botao.dataset.price).toFixed(2).replace(".", ",");
+      };
+    });
+
+    document.getElementById("personalizar").onclick = () => {
+      const quantidade = Number(prompt("Quantidade de moedas:"));
+      if (Number.isSafeInteger(quantidade) && quantidade > 0) {
+        const preco = quantidade * 0.0635;
+        document.getElementById("selecionado").textContent =
+          quantidade + " moedas - R$" +
+          preco.toFixed(2).replace(".", ",");
+      }
+    };
+
+    document.getElementById("recarregar").onclick = () => {
+      alert("Demonstração: nenhuma recarga real foi realizada.");
+    };
+  </script>
+
+</body>
+</html>
