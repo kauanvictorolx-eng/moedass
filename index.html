@@ -1,82 +1,217 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Moedas - Demonstração</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moedas - Phantom</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;font-family:Arial,sans-serif;color:#111}
+header{height:75px;background:white;padding:20px;display:flex;justify-content:space-between;align-items:center;font-size:25px;font-weight:bold}
+.panel{background:white;border-radius:14px;margin:12px;padding:22px}
+.secure{text-align:center;color:#18866e;font-size:14px;margin-bottom:20px}
+.profile{display:flex;align-items:center;gap:14px}
+.avatar{width:75px;height:75px;border-radius:50%;background:#222;color:white;display:grid;place-items:center;font-weight:bold}
+.username{font-size:21px;font-weight:bold}
+.balance{margin-top:10px;color:#777}
+.balance button{border:0;background:none;font-size:18px;font-weight:bold;color:#777;cursor:pointer}
+.coin{width:26px;height:26px;object-fit:contain;vertical-align:middle}
+h2{font-size:22px;font-weight:500}
+.description{color:#e56b89;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+.package{background:#f0f0f0;border:2px solid transparent;border-radius:13px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;font-size:19px}
+.package.selected{border-color:#e77e9a;background:#fff4f6}
+.package strong{font-size:25px}
+.package small{font-size:17px;color:#888}
+.custom{font-weight:bold}
+#selected{text-align:center;color:#888;font-size:13px;margin-top:15px}
+.recharge{width:100%;background:#111;color:white;border:0;border-radius:10px;padding:15px;font-size:17px;font-weight:bold;margin-top:20px;cursor:pointer}
+.trade{color:#aaa}
+footer{text-align:center;color:#ccc;font-size:23px;font-weight:bold;padding:30px}
+.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:20px}
+.dialog{background:white;border-radius:15px;padding:22px;width:100%;max-width:350px}
+.dialog input{width:100%;padding:13px;border:1px solid #ccc;border-radius:9px;font-size:18px;margin:15px 0}
+.actions{display:flex;justify-content:flex-end;gap:10px}
+.actions button{padding:11px 17px;border:0;border-radius:8px;cursor:pointer}
+.save{background:#111;color:white}
+.cancel{background:#eee}
+.note{font-size:12px;color:#999;text-align:center;margin-top:15px}
+</style>
 </head>
 <body>
 
-  <header>
-    <h1>♪ Moedas</h1>
-    <span>▤　ⓘ</span>
-  </header>
+<header>
+  <span>♪ Moedas</span>
+  <span>▤　ⓘ</span>
+</header>
 
-  <main>
-    <section class="perfil">
-      <p>♧ Pagamento seguro</p>
-      <h2>phantomvendas7</h2>
-      <p>
-        <img src="coin-small.jpg" width="25" alt="Moeda">
-        <button id="saldo">2</button>
-      </p>
-    </section>
-
-    <section class="recarga">
-      <h2>Recarregar</h2>
-      <p>Economize cerca de 25% com uma taxa de serviço de terceiros mais baixa.</p>
-
-      <div class="pacotes">
-        <button data-coins="30" data-price="1.95">30 moedas - R$1,95</button>
-        <button data-coins="70" data-price="4.45">70 moedas - R$4,45</button>
-        <button data-coins="100" data-price="6.35">100 moedas - R$6,35</button>
-        <button data-coins="150" data-price="9.55">150 moedas - R$9,55</button>
-        <button data-coins="200" data-price="12.70">200 moedas - R$12,70</button>
-        <button id="personalizar">Personalizar</button>
+<div class="panel">
+  <div class="secure">♧ Pagamento seguro</div>
+  <div class="profile">
+    <div class="avatar">PH</div>
+    <div style="flex:1">
+      <div class="username">phantomvendas7</div>
+      <div class="balance">
+        <img class="coin" src="coin-small.jpg" alt="Moeda">
+        <button id="balance">2</button>
       </div>
+    </div>
+    <span>⌄</span>
+  </div>
+</div>
 
-      <p id="selecionado">70 moedas - R$4,45</p>
-      <button id="recarregar">Recarregar</button>
-    </section>
+<div class="panel">
+  <h2>Recarregar</h2>
+  <hr style="border:0;border-top:1px solid #eee">
+  <p class="description">
+    Economize cerca de 25% com uma taxa de serviço de terceiros mais baixa. ⓘ
+  </p>
 
-    <section>
-      <h2>Trocar</h2>
-      <p>Saldo de Presentes de LIVE: $0.00</p>
-    </section>
-  </main>
+  <div class="grid" id="packages">
+    <button class="package" data-n="30" data-p="1.95">
+      <strong><img class="coin" src="coin-small.jpg"> 30</strong>
+      <small>R$1,95</small>
+    </button>
 
-  <script>
-    const saldo = document.getElementById("saldo");
+    <button class="package selected" data-n="70" data-p="4.45">
+      <strong><img class="coin" src="coin-small.jpg"> 70</strong>
+      <small>R$4,45</small>
+    </button>
 
-    saldo.onclick = () => {
-      const novo = prompt("Digite o saldo visual desejado:");
-      if (novo !== null && /^\d+$/.test(novo)) {
-        saldo.textContent = Number(novo).toLocaleString("pt-BR");
-      }
-    };
+    <button class="package" data-n="100" data-p="6.35">
+      <strong><img class="coin" src="coin-small.jpg"> 100</strong>
+      <small>R$6,35</small>
+    </button>
 
-    document.querySelectorAll("[data-coins]").forEach(botao => {
-      botao.onclick = () => {
-        document.getElementById("selecionado").textContent =
-          botao.dataset.coins + " moedas - R$" +
-          Number(botao.dataset.price).toFixed(2).replace(".", ",");
-      };
-    });
+    <button class="package" data-n="150" data-p="9.55">
+      <strong><img class="coin" src="coin-small.jpg"> 150</strong>
+      <small>R$9,55</small>
+    </button>
 
-    document.getElementById("personalizar").onclick = () => {
-      const quantidade = Number(prompt("Quantidade de moedas:"));
-      if (Number.isSafeInteger(quantidade) && quantidade > 0) {
-        const preco = quantidade * 0.0635;
-        document.getElementById("selecionado").textContent =
-          quantidade + " moedas - R$" +
-          preco.toFixed(2).replace(".", ",");
-      }
-    };
+    <button class="package" data-n="200" data-p="12.70">
+      <strong><img class="coin" src="coin-small.jpg"> 200</strong>
+      <small>R$12,70</small>
+    </button>
 
-    document.getElementById("recarregar").onclick = () => {
-      alert("Demonstração: nenhuma recarga real foi realizada.");
-    };
-  </script>
+    <button class="package custom" id="personalize">
+      Personalizar
+    </button>
+  </div>
+
+  <div id="selected">70 moedas — R$4,45</div>
+
+  <button class="recharge" id="recharge">
+    Recarregar
+  </button>
+
+  <div id="notice" style="text-align:center;color:#888;font-size:13px;margin-top:12px"></div>
+</div>
+
+<div class="panel trade">
+  <div style="font-size:20px">Trocar</div>
+  <small>Saldo de Presentes de LIVE: $0.00</small>
+</div>
+
+<footer>♪ Moedas</footer>
+<div class="note">DEMONSTRAÇÃO VISUAL — SEM PAGAMENTOS REAIS</div>
+
+<!-- Janela de personalização e saldo -->
+<div class="modal" id="modal">
+  <div class="dialog">
+    <h2 id="modalTitle">Personalizar moedas</h2>
+    <p id="modalDescription">Digite a quantidade desejada.</p>
+    <input type="number" id="number" min="0" placeholder="Digite a quantidade">
+    <div id="estimate" style="color:#888;font-size:14px"></div>
+    <div class="actions" style="margin-top:20px">
+      <button class="cancel" id="cancel">Cancelar</button>
+      <button class="save" id="save">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = "custom";
+
+function money(value){
+  return "R$" + value.toFixed(2).replace(".",",");
+}
+
+function closeModal(){
+  $("modal").style.display = "none";
+}
+
+function openModal(type){
+  mode = type;
+  $("modalTitle").textContent =
+    type === "balance" ? "Alterar saldo" : "Personalizar moedas";
+  $("modalDescription").textContent =
+    type === "balance" ?
+    "Digite o saldo que deseja exibir na demonstração." :
+    "Digite a quantidade de moedas desejada.";
+
+  $("number").value = type === "balance" ? $("balance").textContent.replace(/\./g,"") : "";
+  $("estimate").textContent = "";
+  $("modal").style.display = "flex";
+  $("number").focus();
+}
+
+$("balance").onclick = () => openModal("balance");
+$("personalize").onclick = () => openModal("custom");
+$("cancel").onclick = closeModal;
+
+$("number").oninput = () => {
+  const n = Number($("number").value);
+  $("estimate").textContent =
+    mode === "custom" && n > 0 ?
+    "Preço estimado: " + money(n * 0.0635) : "";
+};
+
+function selectPackage(n,p){
+  document.querySelectorAll(".package[data-n]").forEach(button=>{
+    button.classList.toggle("selected",Number(button.dataset.n)===n);
+  });
+
+  $("selected").textContent =
+    n.toLocaleString("pt-BR") + " moedas — " + money(p);
+}
+
+document.querySelectorAll(".package[data-n]").forEach(button=>{
+  button.onclick = () => {
+    selectPackage(Number(button.dataset.n),Number(button.dataset.p));
+    $("notice").textContent = "";
+  };
+});
+
+$("save").onclick = () => {
+  const value = $("number").value;
+  const n = Number(value);
+
+  if(value.trim()==="" || !Number.isSafeInteger(n) ||
+     n < (mode==="balance" ? 0 : 1) || n > 999999999){
+    $("number").focus();
+    return;
+  }
+
+  if(mode==="balance"){
+    $("balance").textContent = n.toLocaleString("pt-BR");
+  }else{
+    selectPackage(n,n*0.0635);
+    $("personalize").classList.add("selected");
+  }
+
+  closeModal();
+};
+
+$("recharge").onclick = () => {
+  $("notice").textContent =
+    "Demonstração: nenhuma cobrança ou recarga real foi realizada.";
+};
+
+$("modal").onclick = event => {
+  if(event.target === $("modal")) closeModal();
+};
+</script>
 
 </body>
 </html>
